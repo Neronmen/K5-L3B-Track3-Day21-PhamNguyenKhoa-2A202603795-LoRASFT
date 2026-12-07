@@ -27,14 +27,16 @@ Kết luận: có, trên contract tool-call adapter thắng prompt mạnh nhất
 ## 4 · Export
 | file | MB | pass^k |
 |---|---|---|
-| trước export (HF) | — | [số] |
-| [điền file] | [số] | [số] |
+| trước export (HF) | — | 0.90 |
+| n21-f16.gguf | 1198.2 | 0.90 |
+| n21-Q4_K_M.gguf | 396.7 | 0.80 |
 
-[viết: kết quả export]
+Chạy lại trên 10 task dev tool-call đầu tiên, k = 3, qua `llama-server --jinja`; điểm "trước export" là của adapter HF trên đúng 10 task đó. Bản f16 giữ nguyên điểm (0.90), nên merge và chuyển sang GGUF không làm mất gì. Bản Q4_K_M nhỏ hơn 3 lần nhưng tụt xuống 0.80: có 1 lượt chọn sai loại xe và 1 lượt gán xe trước khi gọi `get_shipment`. Với 10 task, mỗi task hỏng làm giảm 0.10, nên chênh lệch này chỉ tương ứng 1 task. Chat template có nằm trong GGUF (`template_in_gguf: true`). Bản Q8_0 đã được tạo (639 MB, có trong thư mục Drive) nhưng không chạy lại vì thiếu thời gian.
 
 ## 5 · Điều chúng tôi chưa chắc
 - Dev chỉ có 60 task mỗi contract và k = 3, một seed, một lần train: chênh lệch nhỏ (như +0.05 ở SQL) có thể chỉ là nhiễu.
 - Task dev được sinh từ cùng template câu hỏi với task train (khác lô hàng, khác cách viết), nên adapter có thể đang học template hơn là hiểu yêu cầu. Kết quả trên yêu cầu thật của người dùng có thể thấp hơn.
 - Checker chấm theo state cuối của database và một số luật về câu trả lời; nó có thể bỏ sót câu trả lời cuối sai nội dung nhưng không vi phạm luật nào.
 - Không chạy many-shot: phiên Colab miễn phí bị ngắt khi đang chạy, và không đủ thời gian chạy lại.
-- Bước 4 chỉ chạy lại trên một phần dev (xem §4) vì giới hạn thời gian.
+- Bước 4 chỉ chạy lại trên 10 task dev (xem §4) vì giới hạn thời gian; llama-server trên Colab chạy bằng CPU nên rất chậm. Kết luận về Q4_K_M dựa trên 1 task chênh lệch, chưa đủ chắc.
+- Không làm các thí nghiệm bonus.
